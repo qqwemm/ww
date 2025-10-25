@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>安琪莉可複製框</title>
+</head>
+
+<body>
+	<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>滑鼠滑入自動全選 + 複製輸入框內容</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; padding: 20px; background: #f7f7f7; }
+    h1 { margin-bottom: 20px; }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      max-width: 480px;
+      margin: 12px 0;
+	  gap: 8px; /* ✨ 自動幫你在元素之間加間隔 */
+    }
+    .input-group input,
+    .input-group textarea,
+    .input-group .editable {
+      flex: 1;
+      padding: 8px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+    }
+    .input-group textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+    .input-group .editable {
+      min-height: 60px;
+      background: #fff;
+    }
+    .copy-btn {
+      background: #444;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.2s;
+      font-size: 14px;
+      white-space: nowrap;
+}
+
+    }
+    .copy-btn:hover { background: #666; }
+    .copy-btn.copied { background: #2e8b57; } /* 綠色表示已複製 */
+  </style>
+</head>
+<body>
+  <div class="input-group">
+    <input type="text" value="網外來亂低">
+    <button class="copy-btn">📋 複製</button>
+  </div>
+
+  <div class="input-group">
+    <textarea>冷焰銀狐</textarea>
+    <button class="copy-btn">📋 複製</button>
+  </div>
+
+  <div class="input-group">
+    <div class="editable" contenteditable="true">JOJO是隻貓</div>
+    <button class="copy-btn">📋 複製</button>
+  </div>
+
+  <script>
+    // ✅ 滑鼠移入自動全選
+    const selectors = ['input', 'textarea', '[contenteditable="true"]'];
+    document.querySelectorAll(selectors.join(',')).forEach(el => {
+      const enterEvent = 'onpointerenter' in window ? 'pointerenter' : 'mouseenter';
+      el.addEventListener(enterEvent, () => {
+        if (el.select) {
+          el.focus({preventScroll:true});
+          setTimeout(() => el.select(), 0);
+        } else if (el.isContentEditable) {
+          el.focus({preventScroll:true});
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      });
+    });
+
+    // ✅ 按下旁邊的按鈕 → 複製對應輸入框的內容
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inputEl = btn.previousElementSibling; // 取得前一個元素（輸入框 / textarea / editable）
+
+        let textToCopy = '';
+        if (inputEl.tagName === 'INPUT' || inputEl.tagName === 'TEXTAREA') {
+          textToCopy = inputEl.value;
+        } else if (inputEl.isContentEditable) {
+          textToCopy = inputEl.innerText;
+        }
+
+        navigator.clipboard.writeText(textToCopy).then(() => {
+          btn.textContent = '✅ 已複製！';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = '📋 複製';
+            btn.classList.remove('copied');
+          }, 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
+
+</body>
+</html>
